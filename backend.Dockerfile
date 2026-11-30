@@ -5,8 +5,8 @@ FROM composer:2 AS composer
 FROM php:${PHP_VERSION} AS base
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends unzip \
-    && docker-php-ext-install pdo_mysql pcntl \
+    && apt-get install -y --no-install-recommends libonig-dev unzip \
+    && docker-php-ext-install pdo_mysql pcntl mbstring \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
