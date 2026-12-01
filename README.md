@@ -36,11 +36,31 @@ Paths below are relative to the project root. Each `.env` is editable on the hos
 | --- | --- |
 | `backend/.env` | Laravel settings, including `APP_KEY` and SMTP credentials. Mounted directly at `/app/.env`. |
 | `frontend/.env` | Public Vite settings. `VITE_API_BASE_URL=/api` sends requests through Vite's proxy. |
-| `docker/.env` | Published ports and the MySQL credentials shared by Laravel and MySQL. Compose derives Laravel's `APP_URL` from `BACKEND_PORT`. |
+| `docker/.env` | Published ports and separate MySQL credentials for development and tests. Compose derives Laravel's `APP_URL` from `BACKEND_PORT`. |
 
 Keep secrets in `backend/.env` or `docker/.env`. Vite embeds `VITE_` values in browser code. [Vite environment variables](https://vite.dev/guide/env-and-mode).
 
-After editing `backend/.env`, run `docker compose up -d --no-deps --force-recreate backend` from `docker/` so any file replaced by your editor is mounted again. For changes to `frontend/.env` or `docker/.env`, rerun `./docker/start.sh` from the project root. MySQL uses its credential variables when initializing a fresh database volume. Change existing MySQL users in MySQL before changing their credentials in `docker/.env`.
+After editing `backend/.env`, run `docker compose up -d --no-deps --force-recreate backend` from `docker/` so any file replaced by your editor is mounted again. For changes to `frontend/.env` or `docker/.env`, rerun `./docker/start.sh` from the project root. MySQL uses its development credential variables when initializing a fresh database volume. Change existing MySQL users in MySQL before changing their credentials in `docker/.env`.
+
+## MySQL test database
+
+Run `./start.sh` from `docker/` to provision the test database on new or existing volumes. The script waits for `db` and creates the database and account in that same MySQL instance. Repeating it with the same settings keeps both databases and their data. Run the script at least once before relying on the database when starting services directly with `docker compose up`.
+
+Set `DB_TEST_DATABASE`, `DB_TEST_USERNAME`, and `DB_TEST_PASSWORD` in `docker/.env` to override the local defaults in `.env.example`. The database and username must be dedicated to tests and use lowercase letters, digits, and underscores. Compose passes those three settings to `backend`. The connection uses `db:3306`, and the `DB_*` settings continue to select the development database. Change the test account password in MySQL first if you rotate it on an existing volume.
+
+To verify the default setup from `docker/`, connect with the test password from `.env` or the example defaults. Substitute your database or username if you customized them.
+
+```sh
+docker compose exec db mysql --protocol=TCP -h db -u app_local_test -p app_local_test
+```
+
+```sql
+SELECT DATABASE();
+SHOW GRANTS;
+USE app_local;
+```
+
+The selected database should be `app_local_test`. The grants should show global `USAGE` and database-level privileges only for `app_local_test`. The final command should fail with `Access denied` for the development database.
 
 ## Develop
 

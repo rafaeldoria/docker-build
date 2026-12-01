@@ -12,6 +12,9 @@ services:
       DB_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in docker/.env}
       DB_USERNAME: ${DB_USERNAME:?Set DB_USERNAME in docker/.env}
       DB_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in docker/.env}
+      DB_TEST_DATABASE: ${DB_TEST_DATABASE:-app_local_test}
+      DB_TEST_USERNAME: ${DB_TEST_USERNAME:-app_local_test}
+      DB_TEST_PASSWORD: ${DB_TEST_PASSWORD:-app_local_test_dev}
     ports:
       - "127.0.0.1:${BACKEND_PORT:?Set BACKEND_PORT in docker/.env}:8000"
     volumes:
