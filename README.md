@@ -36,7 +36,7 @@ Paths below are relative to the project root. Each `.env` is editable on the hos
 | --- | --- |
 | `backend/.env` | Laravel settings, including `APP_KEY` and SMTP credentials. Mounted directly at `/app/.env`. |
 | `frontend/.env` | Public Vite settings. `VITE_API_BASE_URL=/api` sends requests through Vite's proxy. |
-| `docker/.env` | Published ports and separate MySQL credentials for development and tests. Compose derives Laravel's `APP_URL` from `BACKEND_PORT`. |
+| `docker/.env` | Published ports and separate MySQL credentials for development and tests. Compose derives Laravel's `APP_URL` from `FRONTEND_PORT`, the origin used in emailed links. |
 
 Keep secrets in `backend/.env` or `docker/.env`. Vite embeds `VITE_` values in browser code. [Vite environment variables](https://vite.dev/guide/env-and-mode).
 
