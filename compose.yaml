@@ -52,25 +52,20 @@ services:
         condition: service_healthy
 
   db:
-    image: mysql:${MYSQL_VERSION:-latest}
+    image: postgres:17-alpine
     environment:
-      MYSQL_DATABASE: ${DB_DATABASE:?Set DB_DATABASE in docker/.env}
-      MYSQL_USER: ${DB_USERNAME:?Set DB_USERNAME in docker/.env}
-      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in docker/.env}
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set MYSQL_ROOT_PASSWORD in docker/.env}
+      POSTGRES_DB: ${DB_DATABASE:?Set DB_DATABASE in docker/.env}
+      POSTGRES_USER: ${DB_USERNAME:?Set DB_USERNAME in docker/.env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in docker/.env}
     volumes:
-      - mysql-data:/var/lib/mysql
+      - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test:
-        - CMD-SHELL
-        - >-
-          MYSQL_PWD="$${MYSQL_PASSWORD}" mysql --protocol=TCP --host=127.0.0.1
-          --user="$${MYSQL_USER}" --database="$${MYSQL_DATABASE}" --execute='SELECT 1'
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
       interval: 5s
       timeout: 3s
       start_period: 30s
       retries: 20
 
 volumes:
-  mysql-data:
-    name: ${COMPOSE_PROJECT_NAME}_mysql-data-${MYSQL_VERSION:-latest}
+  postgres-data:
+    name: ${COMPOSE_PROJECT_NAME}_postgres-data
