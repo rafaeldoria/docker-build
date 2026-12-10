@@ -5,8 +5,8 @@ FROM composer:2 AS composer
 FROM php:${PHP_VERSION} AS base
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libonig-dev unzip \
-    && docker-php-ext-install pdo_mysql pcntl mbstring \
+    && apt-get install -y --no-install-recommends libonig-dev libpq-dev unzip \
+    && docker-php-ext-install pdo_pgsql pcntl mbstring \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer /usr/bin/composer /usr/local/bin/composer
@@ -131,9 +131,9 @@ APP_ENV=local
 APP_KEY=
 APP_DEBUG=true
 LOG_CHANNEL=stderr
-DB_CONNECTION=mysql
+DB_CONNECTION=pgsql
 DB_HOST=db
-DB_PORT=3306
+DB_PORT=5432
 CACHE_STORE=file
 SESSION_DRIVER=file
 QUEUE_CONNECTION=sync

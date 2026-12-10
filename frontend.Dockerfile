@@ -43,9 +43,9 @@ export default function App() {
         if (!response.ok) throw new Error('API health check failed');
         return response.json();
       })
-      .then(({ database }) => setStatus(database === 'connected' ? 'API and MySQL are ready.' : 'MySQL is unavailable.'))
+      .then(({ database }) => setStatus(database === 'connected' ? 'API and database are ready.' : 'The database is unavailable.'))
       .catch(() => {
-        if (!controller.signal.aborted) setStatus('Could not reach the API and MySQL.');
+        if (!controller.signal.aborted) setStatus('Could not reach the API and database.');
       });
 
     return () => controller.abort();

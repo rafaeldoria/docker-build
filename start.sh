@@ -64,4 +64,5 @@ docker compose up -d --wait db
 docker compose exec -T -e DB_TEST_DATABASE -e DB_TEST_USERNAME -e DB_TEST_PASSWORD \
     db sh -s < ./provision-test-db.sh
 
-exec docker compose up -d --build --wait
+docker compose up -d --build --wait
+docker compose exec -T backend php artisan migrate --force
