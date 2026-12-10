@@ -1,6 +1,7 @@
 #!/bin/sh
 # Provisions the dedicated PostgreSQL test role and database. start.sh runs it inside `db`
-# as the development role, which the postgres image creates as the superuser.
+# as the development role, which the postgres image creates as the superuser. The backend CI
+# provisions the same isolation in a short form in backend/.github/workflows/ci.yml.
 set -eu
 
 fail() {
