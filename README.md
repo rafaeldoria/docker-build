@@ -6,7 +6,7 @@ The `app_local` Compose project runs PHP and Laravel, React with Vite, and Postg
 
 Run `./start.sh` from this directory, or `./docker/start.sh` from the parent directory. If `backend/` or `frontend/` is missing, the script creates it next to `docker/` using Composer's Laravel project generator or Vite's React generator inside Docker. It also configures the API and PostgreSQL connection, creates missing `.env` files, starts the three services, and applies Laravel migrations with `php artisan migrate --force`. The script stops with an error if a migration fails. Existing apps and settings are kept. On first startup, Laravel fills an empty `APP_KEY=` in `backend/.env`.
 
-Open the React app at <http://localhost:5173>. It calls `GET /api/health` through Vite and shows whether the API can query the database. To check the same endpoint directly and through Vite, run these commands from the Docker directory.
+Open the React app at <http://localhost:5173>. It opens the dashboard or the sign-in page. To check the API health endpoint directly and through Vite, run these commands from the Docker directory.
 
 ```sh
 docker compose ps
@@ -35,7 +35,7 @@ Paths below are relative to the project root. Each `.env` is editable on the hos
 | File | Contents |
 | --- | --- |
 | `backend/.env` | Laravel settings, including `APP_KEY` and SMTP credentials. Mounted directly at `/app/.env`. |
-| `frontend/.env` | Public Vite settings. `VITE_API_BASE_URL=/api` sends requests through Vite's proxy. |
+| `frontend/.env` | Public Vite settings. None are needed today: the SPA calls `/api` on its own origin, and Vite proxies it. |
 | `docker/.env` | Published ports and separate PostgreSQL credentials for development and tests. Compose derives Laravel's `APP_URL` from `FRONTEND_PORT`, the origin used in emailed links. |
 
 Keep secrets in `backend/.env` or `docker/.env`. Vite embeds `VITE_` values in browser code. [Vite environment variables](https://vite.dev/guide/env-and-mode).
