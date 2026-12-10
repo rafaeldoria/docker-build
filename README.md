@@ -4,7 +4,7 @@ The `app_local` Compose project runs PHP and Laravel, React with Vite, and Postg
 
 ## Start
 
-Run `./start.sh` from this directory, or `./docker/start.sh` from the parent directory. If `backend/` or `frontend/` is missing, the script creates it next to `docker/` using Composer's Laravel project generator or Vite's React generator inside Docker. It also configures the API and PostgreSQL connection, creates missing `.env` files, and starts the three services. Existing apps and settings are kept. On first startup, Laravel fills an empty `APP_KEY=` in `backend/.env`.
+Run `./start.sh` from this directory, or `./docker/start.sh` from the parent directory. If `backend/` or `frontend/` is missing, the script creates it next to `docker/` using Composer's Laravel project generator or Vite's React generator inside Docker. It also configures the API and PostgreSQL connection, creates missing `.env` files, starts the three services, and applies Laravel migrations with `php artisan migrate --force`. The script stops with an error if a migration fails. Existing apps and settings are kept. On first startup, Laravel fills an empty `APP_KEY=` in `backend/.env`.
 
 Open the React app at <http://localhost:5173>. It calls `GET /api/health` through Vite and shows whether the API can query the database. To check the same endpoint directly and through Vite, run these commands from the Docker directory.
 
@@ -65,7 +65,7 @@ The query should return `app_local_test`, `app_local_test`, and `f`. The final c
 
 - Changes under `../frontend/src` are hot-reloaded. Changes under `../backend/app`, `../backend/config`, `../backend/database`, and `../backend/routes` are visible on the next request.
 - After changing dependency lockfiles, Dockerfiles, or other files baked into the images, rerun `./docker/start.sh` from the project root. The backend image installs PHP dependencies with `composer install`.
-- Once you add Laravel migrations, apply them with `docker compose exec backend php artisan migrate`.
+- `./start.sh` applies pending migrations. When starting services directly with `docker compose up`, apply them with `docker compose exec backend php artisan migrate`.
 - Compose puts all three services on its default project network. Vite forwards `/api` to `backend:8000`, and Laravel reaches PostgreSQL at `db:5432`. The two web ports bind to localhost and PostgreSQL is reachable from containers on the Compose network.
 
 ## Stop
